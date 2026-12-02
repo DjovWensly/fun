@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.php
+Disallow: /api.php
+Disallow: /check.php
+Disallow: /tools/
+
+Sitemap: https://fun.gamer.gd/sitemap.xml

@@ -9,8 +9,8 @@ gp_header('site_title');
 ?>
 <main class="wrap">
   <section class="hero">
-    <h1 data-i18n="hero_title"></h1>
-    <p data-i18n="tagline"></p>
+    <h1 data-i18n="hero_title"><?= gp_h(gp_seo('hero_title')) ?></h1>
+    <p data-i18n="tagline"><?= gp_h(gp_seo('tagline')) ?></p>
   </section>
 
   <section class="start-grid">
@@ -37,8 +37,8 @@ gp_header('site_title');
       <article class="game-card">
         <div class="game-art <?= gp_h($g['art_class']) ?>"><?= $g['art'] ?></div>
         <div class="game-body">
-          <h3 data-i18n="g_<?= gp_h($id) ?>"></h3>
-          <p data-i18n="g_<?= gp_h($id) ?>_d"></p>
+          <h3 data-i18n="g_<?= gp_h($id) ?>"><?= gp_h(gp_seo('g_' . $id)) ?></h3>
+          <p data-i18n="g_<?= gp_h($id) ?>_d"><?= gp_h(gp_seo('g_' . $id . '_d')) ?></p>
           <p class="players-count" data-min="<?= $meta['min'] ?>" data-max="<?= $meta['max'] ?>"></p>
           <div class="row wrap-row">
             <button class="btn primary" data-create="<?= gp_h($id) ?>" data-i18n="create_room"></button>
@@ -59,6 +59,18 @@ gp_header('site_title');
 </main>
 
 
+<script type="application/ld+json"><?= json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'WebApplication',
+    'name' => gp_seo('site_title'),
+    'url' => gp_base_url() . '/',
+    'applicationCategory' => 'GameApplication',
+    'operatingSystem' => 'Web',
+    'inLanguage' => ['fr', 'en', 'ht'],
+    'description' => gp_seo('description'),
+    'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
+    'author' => ['@type' => 'Person', 'name' => 'Djov Wensly Voltaire', 'url' => 'https://dwens.gamer.gd/'],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <script src="assets/js/common.js?v=<?= GP_ASSET_VERSION ?>"></script>
 <script src="assets/js/options.js?v=<?= GP_ASSET_VERSION ?>"></script>
 <script src="assets/js/home.js?v=<?= GP_ASSET_VERSION ?>"></script>

@@ -100,6 +100,29 @@ function gp_logo(): string
         . '<g fill="#1c1915"><circle cx="9" cy="8" r="1.8"/><circle cx="5.8" cy="19.5" r="1.6"/><circle cx="12.2" cy="24" r="1.6"/></g></g></svg>';
 }
 
+/** French text printed in the HTML itself (search engines read it; the page script then switches language). */
+function gp_seo(string $key): string
+{
+    static $texts = null;
+    if ($texts === null) {
+        $texts = json_decode((string)@file_get_contents(GP_ROOT . '/data/seo.json'), true) ?: [];
+    }
+    $custom = gp_setting($key);
+    if (is_array($custom) && !empty($custom['fr'])) {
+        return (string)$custom['fr'];
+    }
+    return (string)($texts[$key] ?? '');
+}
+
+/** https://host of this site, also behind InfinityFree's proxy. */
+function gp_base_url(): string
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+    $host = preg_replace('/[^A-Za-z0-9.:-]/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+    return ($https ? 'https' : 'http') . '://' . $host;
+}
+
 function gp_header(string $titleKey, string $extraTitle = ''): void
 {
     $home = (string)gp_setting('home_url');
@@ -108,13 +131,28 @@ function gp_header(string $titleKey, string $extraTitle = ''): void
     if (!headers_sent()) {
         header('Cache-Control: no-cache, must-revalidate');
     }
+    $page = basename((string)($_SERVER['SCRIPT_NAME'] ?? 'index.php'));
+    $indexable = in_array($page, ['index.php', 'local.php'], true) && $extraTitle === '';
+    $url = gp_base_url() . '/' . ($page === 'index.php' ? '' : $page);
     ?><!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1c1915">
-  <title><?= $extraTitle !== '' ? gp_h($extraTitle) . ' · ' : '' ?><?= gp_h((gp_setting('site_title')['fr'] ?? '') ?: 'Soirée Jeux') ?></title>
+  <title><?= $extraTitle !== '' ? gp_h($extraTitle) . ' · ' : '' ?><?= gp_h(gp_seo('site_title') ?: 'Soirée Jeux') ?><?= $page === 'index.php' ? ' · ' . gp_h(gp_seo('seo_title_tail')) : ($page === 'local.php' ? ' · ' . gp_h(gp_seo('seo_local')) : '') ?></title>
+<?php if ($indexable): ?>
+  <meta name="description" content="<?= gp_h(gp_seo('description')) ?>">
+  <link rel="canonical" href="<?= gp_h($url) ?>">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="<?= gp_h(gp_seo('site_title')) ?>">
+  <meta property="og:description" content="<?= gp_h(gp_seo('description')) ?>">
+  <meta property="og:url" content="<?= gp_h($url) ?>">
+  <meta property="og:locale" content="fr_FR">
+<?php else: ?>
+  <!-- game tables, admin and diagnostics change all the time and are private: keep them out of search results -->
+  <meta name="robots" content="noindex, nofollow">
+<?php endif; ?>
 <?= gp_icon_tags() ?>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

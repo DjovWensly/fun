@@ -1,5 +1,5 @@
 {
-    "generated": "2026-11-22 15:00",
+    "generated": "2026-12-02 03:54",
     "files": {
         "admin.php": "6271da22cecce18df9101dca4f7d304aa5050b87",
         "api.php": "cf6c975722825588e1a9bfdd85ee941f45aaa00a",
@@ -24,6 +24,7 @@
         "assets/js/sound.js": "2665d0cb38ca4d0483258e6cce43bdce47ea2255",
         "data/prompts.json": "391daad58f42ca11ec5cfdc61baf825e32ca30de",
         "data/reactions.json": "bcd313433746a97cd0f030d455064acd7ec599b3",
+        "data/seo.json": "353009915665f658029ffec81d57840df75f2321",
         "inc/admin_tabs.php": "c2498b78d3a5d958b8d0e18b9c3f24940ccf03d8",
         "inc/bootstrap.php": "8419cfa0e4ef5f10228873b6f73ca924bbf0bb15",
         "inc/games/Dominoes.php": "12ce0015e7319224c2ddcb9e3c5cc46386222a5d",
@@ -37,10 +38,10 @@
         "inc/games/TruthDare.php": "c50f55991ace7cad775507f538a7248c66301277",
         "inc/games/WhoOfUs.php": "5515a4d84720548a7481c25eb2c5a8cba481fa35",
         "inc/games/WouldRather.php": "9b9e8ae74d0f2c36082015d4828e0ef4f32f5a2d",
-        "inc/layout.php": "d618123259ad383d1eafb55188c6665e331e08f3",
+        "inc/layout.php": "b2da021d62e50e581cc1792dba3ba546a5bdbeb4",
         "inc/prompts.php": "cabe8d329c2543004563a86a88b6690fd0c3d6a7",
         "inc/settings.php": "7f6ae0e0ef357ccd95a67087bb4664e9893ed81f",
-        "index.php": "27ed9dc3706f77ca74dd17a0adb7024a5aa25f76",
+        "index.php": "35f3ff7f2adc20225cbecaa6601a7c22fe0cb298",
         "local.php": "9dcadf8a4a5e312a825415d1ecb1bcd43ee8f19c",
         "room.php": "d9e6cfade6a261845f340e1a739bee5c7284860c"
     }
