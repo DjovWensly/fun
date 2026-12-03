@@ -50,7 +50,7 @@ class TruthDare extends GameEngine
             'phase'   => 'choose',          // choose -> card -> (next player) choose
             'card'    => null,              // ['type' => 'truth', 'text' => '...', 'custom' => bool]
             'opts'    => $options,
-            'used'    => ['truth' => [], 'dare' => []],
+            'seen'    => $this->seenAtTable,
             'custom'  => ['truth' => [], 'dare' => []],
             'stats'   => $stats,
             'count'   => 0,
@@ -136,13 +136,7 @@ class TruthDare extends GameEngine
         if ($total === 0) {
             throw new GameError('no_cards');
         }
-        $unused = array_values(array_diff(range(0, max(0, $total - 1)), $state['used'][$kind]));
-        if (!$unused) {
-            $state['used'][$kind] = [];
-            $unused = range(0, $total - 1);
-        }
-        $i = $unused[array_rand($unused)];
-        $state['used'][$kind][] = $i;
+        $i = self::pickFresh($state, $kind . '/' . $state['opts']['lang'], array_merge($pool, $custom))[0];
         $isCustom = $i >= count($pool);
         $text = $isCustom ? $custom[$i - count($pool)] : $pool[$i];
         return ['type' => $kind, 'text' => $text, 'custom' => $isCustom];
@@ -189,7 +183,7 @@ class TruthDare extends GameEngine
     public function view(array $state, ?int $seat): array
     {
         $state['customCount'] = count($state['custom']['truth']) + count($state['custom']['dare']);
-        unset($state['used'], $state['custom']);
+        unset($state['seen'], $state['custom']);
         return $state;
     }
 }

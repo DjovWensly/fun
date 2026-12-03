@@ -62,7 +62,7 @@ class PlusMoins extends GameEngine
             'mode'   => $options['mode'],
             'scores' => array_fill_keys($seats, 0),
             'round'  => 0,
-            'used'   => [],
+            'seen'   => $this->seenAtTable,
             'gage'   => null,
         ];
         switch ($state['mode']) {
@@ -131,16 +131,7 @@ class PlusMoins extends GameEngine
             throw new GameError('no_cards');
         }
         $key = $level . '/' . $type;
-        $used = $state['used'][$key] ?? [];
-        $free = array_values(array_diff(array_keys($pool), $used));
-        if (!$free) {
-            $used = [];
-            $free = array_keys($pool);
-        }
-        $i = $free[array_rand($free)];
-        $used[] = $i;
-        $state['used'][$key] = $used;
-        return $pool[$i];
+        return $pool[self::pickFresh($state, $key, $pool)[0]];
     }
 
     /** A forfeit (a Truth or Dare dare) for $seat, if forfeits are on. */

@@ -67,7 +67,7 @@ class Mystery extends GameEngine
             'opts'   => $options + ['lang' => 'fr', 'length' => '5', 'first' => false, 'level' => 'soft'],
             'round'  => 0,
             'scores' => array_fill_keys($seats, 0),
-            'used'   => [],
+            'seen'   => $this->seenAtTable,
         ];
         $this->newWord($state);
         return $state;
@@ -77,15 +77,8 @@ class Mystery extends GameEngine
     {
         $written = $this->words($state);
         $words = array_keys($written);
-        $free = array_values(array_diff($words, $state['used']));
-        if (!$free) {
-            $state['used'] = [];
-            $free = $words;
-        }
-        $word = $free[array_rand($free)];
+        $word = $words[self::pickFresh($state, 'mystery/' . $state['opts']['lang'], $words)[0]];
         $state['display'] = mb_strtoupper($written[$word], 'UTF-8');
-        $state['used'][] = $word;
-        $state['used'] = array_slice($state['used'], -200);
         $state['word'] = $word;
         $state['round']++;
         $state['phase'] = 'playing';

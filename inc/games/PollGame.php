@@ -54,7 +54,7 @@ abstract class PollGame extends GameEngine
             'phase'   => 'vote',
             'card'    => null,
             'votes'   => [],
-            'used'    => [],
+            'seen'    => $this->seenAtTable,
             'round'   => 0,
             'agreed'  => 0,     // rounds where everybody gave the same answer
             'tally'   => [],    // seat => how many times the group picked them (Qui de nous)
@@ -70,13 +70,7 @@ abstract class PollGame extends GameEngine
         if (!$pool) {
             throw new GameError('no_cards');
         }
-        $unused = array_values(array_diff(array_keys($pool), $state['used']));
-        if (!$unused) {
-            $state['used'] = [];
-            $unused = array_keys($pool);
-        }
-        $i = $unused[array_rand($unused)];
-        $state['used'][] = $i;
+        $i = self::pickFresh($state, $this->cardType() . '/' . $state['opts']['lang'], $pool)[0];
         $state['card'] = $this->makeCard($pool[$i]);
         $state['votes'] = [];
         $state['phase'] = 'vote';

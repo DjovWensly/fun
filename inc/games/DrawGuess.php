@@ -52,7 +52,7 @@ class DrawGuess extends GameEngine
             'guessed' => [],
             'scores'  => array_fill_keys($seats, 0),
             'chat'    => [],
-            'used'    => [],
+            'seen'    => $this->seenAtTable,
             'lastWord' => null,
         ];
         $this->nextTurn($state);
@@ -78,16 +78,7 @@ class DrawGuess extends GameEngine
     private function pickChoices(array &$state): array
     {
         $words = $this->words($state);
-        $free = array_values(array_diff(array_keys($words), $state['used']));
-        if (count($free) < 3) {
-            $state['used'] = [];
-            $free = array_keys($words);
-        }
-        shuffle($free);
-        $pick = array_slice($free, 0, min(3, count($free)));
-        foreach ($pick as $i) {
-            $state['used'][] = $i;
-        }
+        $pick = self::pickFresh($state, 'word/' . $state['opts']['lang'], $words, min(3, count($words)));
         return array_map(function ($i) use ($words) {
             return $words[$i];
         }, $pick);
@@ -304,6 +295,7 @@ class DrawGuess extends GameEngine
             if (!$isHost || $state['phase'] !== 'over') {
                 throw new GameError('host_only');
             }
+            $this->seenAtTable = $state['seen'] ?? [];
             $fresh = $this->init($state['order'], $state['opts']);
             $fresh['turnNo'] = $state['turnNo'] + 1; // keep turn ids growing for the drawing storage
             $state = $fresh;

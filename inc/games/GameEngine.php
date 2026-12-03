@@ -8,6 +8,56 @@ declare(strict_types=1);
  */
 abstract class GameEngine
 {
+    /**
+     * Cards this table has already seen, by deck, kept across games (api.php stores it with the room
+     * and sets it before init()). Lets "Tu préfères", Truth or Dare… avoid repeats all evening.
+     */
+    public $seenAtTable = [];
+
+    protected static function cardId(string $text): string
+    {
+        return substr(md5(mb_strtolower(trim($text))), 0, 10);
+    }
+
+    /**
+     * Pick $n cards of $pool (index => text) that this table has not seen recently, remember them
+     * in $state['seen'][$deck] and return their indexes. When everything was played, a new cycle
+     * starts, still keeping the most recent half aside so nothing comes back right away.
+     */
+    protected static function pickFresh(array &$state, string $deck, array $pool, int $n = 1): array
+    {
+        if (!$pool) {
+            return [];
+        }
+        $ids = [];
+        foreach ($pool as $i => $text) {
+            $ids[$i] = self::cardId((string)$text);
+        }
+        $seen = array_values($state['seen'][$deck] ?? []);
+        $fresh = function () use (&$seen, $ids) {
+            $flip = array_flip($seen);
+            return array_keys(array_filter($ids, function ($id) use ($flip) {
+                return !isset($flip[$id]);
+            }));
+        };
+        $free = $fresh();
+        if (count($free) < $n) {
+            $seen = array_slice($seen, -intdiv(count(array_unique($ids)), 2));
+            $free = $fresh();
+            if (count($free) < $n) {
+                $seen = [];
+                $free = array_keys($ids);
+            }
+        }
+        shuffle($free);
+        $pick = array_slice($free, 0, $n);
+        foreach ($pick as $i) {
+            $seen[] = $ids[$i];
+        }
+        $state['seen'][$deck] = array_slice($seen, -800);
+        return $pick;
+    }
+
     /** min/max players, whether bots can fill seats, whether people can join after start. */
     abstract public function meta(): array;
 

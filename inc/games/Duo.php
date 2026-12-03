@@ -59,7 +59,7 @@ class Duo extends GameEngine
             'jokers'  => array_fill_keys($seats, (int)$options['jokers']),
             'endsAt'  => 0,
             'round'   => 1,
-            'used'    => [],
+            'seen'    => $this->seenAtTable,
             'chat'    => [['k' => 'sys', 'key' => 'duo_welcome']],
         ];
     }
@@ -108,16 +108,7 @@ class Duo extends GameEngine
             throw new GameError('no_cards');
         }
         $key = $lv . '/' . $type;
-        $used = $state['used'][$key] ?? [];
-        $free = array_values(array_diff(array_keys($pool), $used));
-        if (!$free) {
-            $used = [];
-            $free = array_keys($pool);
-        }
-        $i = $free[array_rand($free)];
-        $used[] = $i;
-        $state['used'][$key] = $used;
-        return $pool[$i];
+        return $pool[self::pickFresh($state, $key, $pool)[0]];
     }
 
     private function startCard(array &$state, string $kind, string $text, array $doers, array $mods = [], string $from = 'deck'): void

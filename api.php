@@ -219,6 +219,13 @@ function saveRoom(array $room): void
         saveHistory($room, $room['state']['_events']);
         unset($room['state']['_events']);
     }
+    // Remember the cards seen by this table in the room options, so the next game avoids them.
+    if (is_array($room['state']) && isset($room['state']['seen']) && is_array($room['state']['seen'])) {
+        $opts = $room['options'];
+        $opts['_seen'] = array_merge($opts['_seen'] ?? [], $room['state']['seen']);
+        gp_db()->prepare('UPDATE gp_rooms SET options = ? WHERE id = ?')
+            ->execute([json_encode($opts, JSON_UNESCAPED_UNICODE), $room['id']]);
+    }
     gp_db()->prepare('UPDATE gp_rooms SET status = ?, state = ?, version = version + 1, updated_at = ? WHERE id = ?')
         ->execute([
             $room['status'],
@@ -241,7 +248,11 @@ function startGame(array &$room, array $players): void
     if (count($players) < $meta['min']) {
         throw new GameError('not_enough_players');
     }
-    $room['state'] = $engine->init(array_keys($players), $room['options']);
+    // cards already seen at this table (any game of the evening): avoid repeats
+    $options = $room['options'];
+    $engine->seenAtTable = is_array($options['_seen'] ?? null) ? $options['_seen'] : [];
+    unset($options['_seen']);
+    $room['state'] = $engine->init(array_keys($players), $options);
     $room['status'] = 'playing';
 }
 
@@ -674,7 +685,7 @@ function snapshot(array $room, array $players, ?array $me): array
             'game'    => $room['game'],
             'status'  => $room['status'],
             'version' => (int)$room['version'],
-            'options' => $room['options'],
+            'options' => array_diff_key($room['options'], ['_seen' => 1]),
             'meta'    => $engine->meta(),
         ],
         'players' => $list,
@@ -762,6 +773,9 @@ function actionMutate(string $action, array $in): array
                     throw new GameError('too_many_players');
                 }
                 $options = $next->options(is_array($in['options'] ?? null) ? $in['options'] : []);
+                if (!empty($room['options']['_seen'])) {
+                    $options['_seen'] = $room['options']['_seen']; // keep the table's memory of seen cards
+                }
                 $db->prepare('UPDATE gp_rooms SET game = ?, options = ? WHERE id = ?')
                     ->execute([$game, json_encode($options, JSON_UNESCAPED_UNICODE), $room['id']]);
                 $room['status'] = 'lobby';
