@@ -19,8 +19,13 @@
         : min === max ? t('players_exact', { n: min }) : t('players_n', { min: min, max: max });
     });
   }
+  function renderAside() {
+    var aside = document.getElementById('hero-aside');
+    if (aside) aside.textContent = t('hero_aside', { n: document.querySelectorAll('.game-card').length });
+  }
   renderCounts();
-  document.addEventListener('gp:lang', renderCounts);
+  renderAside();
+  document.addEventListener('gp:lang', function () { renderCounts(); renderAside(); });
 
   function needName() {
     var name = nameInput.value.trim();

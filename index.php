@@ -10,6 +10,7 @@ gp_header('site_title');
 <main class="wrap">
   <section class="hero">
     <h1 data-i18n="hero_title"><?= gp_h(gp_seo('hero_title')) ?></h1>
+    <span class="hero-aside" id="hero-aside" aria-hidden="true"></span>
     <p data-i18n="tagline"><?= gp_h(gp_seo('tagline')) ?></p>
   </section>
 
@@ -34,7 +35,8 @@ gp_header('site_title');
   <h2 class="section-title" data-i18n="choose_game"></h2>
   <section class="games">
     <?php foreach (gp_catalog() as $id => $g): if ($id === 'duo' || !gp_game_enabled($id)) { continue; } $meta = gp_engine($id)->meta(); ?>
-      <article class="game-card">
+      <article class="game-card<?= $id === 'dominoes' ? ' featured' : '' ?>">
+        <?php if ($id === 'dominoes'): ?><span class="pin" data-i18n="fav_pin" aria-hidden="true"></span><?php endif; ?>
         <div class="game-art <?= gp_h($g['art_class']) ?>"><?= $g['art'] ?></div>
         <div class="game-body">
           <h3 data-i18n="g_<?= gp_h($id) ?>"><?= gp_h(gp_seo('g_' . $id)) ?></h3>

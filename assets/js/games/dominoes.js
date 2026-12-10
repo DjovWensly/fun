@@ -27,7 +27,7 @@
   function mount(root, c) {
     ctx = c;
     root.innerHTML = '';
-    els.scores = h('div', { class: 'scoreboard' });
+    els.scores = h('div', { class: 'scoreboard score-sheet' });
     els.status = h('div', { class: 'turn-status' });
     els.felt = h('div', { class: 'felt' });
     els.info = h('div', { class: 'felt-info' });
@@ -75,7 +75,8 @@
     renderScores(g);
 
     if (g.phase === 'playing') {
-      els.status.textContent = myTurn ? t('your_turn') : t('turn_of', { name: ctx.name(g.turn) });
+      var me = ctx.player(you);
+      els.status.textContent = myTurn ? (me ? t('your_turn_name', { name: me.name }) : t('your_turn')) : t('turn_of', { name: ctx.name(g.turn) });
       els.status.className = 'turn-status' + (myTurn ? ' mine' : '');
     } else {
       els.status.textContent = '';
@@ -114,37 +115,56 @@
     renderLog(g);
   }
 
+  /** Tally marks the way people count at the table: groups of five, the fifth one crossing the four. */
+  function tally(n) {
+    var out = [];
+    for (var i = 0; i < Math.floor(n / 5); i++) out.push(h('span', { class: 'five' }, 'IIII'));
+    if (n % 5) out.push(h('span', null, 'IIII'.slice(0, n % 5)));
+    return h('span', { class: 'tally', 'aria-hidden': 'true' }, out);
+  }
+
+  // The scores are written by hand on a lined sheet pinned above the table.
   function renderScores(g) {
     els.scores.innerHTML = '';
     var goal = g.goal === 'rounds' ? t('target_rounds', { n: g.target }) : t('target_pts', { n: g.target });
-    els.scores.appendChild(h('div', { class: 'label' }, [t('round_n', { n: g.round }), t('mode_' + g.mode), goal].join(' · ')));
-    var main = function (sideId) { return String(g.goal === 'rounds' ? g.wins[sideId] : g.scores[sideId]); };
+    els.scores.appendChild(h('div', { class: 'sheet-head' }, [
+      h('span', { class: 'sheet-title' }, t('sheet_title')),
+      h('span', { class: 'label' }, [t('round_n', { n: g.round }), t('mode_' + g.mode), goal].join(' · '))
+    ]));
+    var value = function (sideId) { return g.goal === 'rounds' ? g.wins[sideId] : g.scores[sideId]; };
     var sub = function (sideId) { return g.goal === 'rounds' ? t('pips', { n: g.scores[sideId] }) : ''; };
+    var you = ctx.you();
+    var row = function (attrs, who, sideId, mine) {
+      var v = value(sideId);
+      // tally marks only while they stay readable; big point totals are just written down
+      var marks = v > 0 && (g.goal === 'rounds' || v <= 20) ? tally(v) : h('span', { class: 'tally' });
+      attrs.class = 'sheet-row' + (mine ? ' me' : '') + (attrs.class ? ' ' + attrs.class : '');
+      return h('div', attrs, [who, marks,
+        h('span', { class: 'pts' }, [h('strong', null, String(v)), sub(sideId) ? h('span', { class: 'sub' }, sub(sideId)) : null])]);
+    };
 
     if (g.teams) {
       g.sides.forEach(function (s, i) {
-        var members = h('div', { class: 'members' }, s.seats.map(function (seat) {
+        var members = h('span', { class: 'members' }, s.seats.map(function (seat) {
           var p = ctx.player(seat);
           return h('span', { 'data-seat': seat, class: g.turn === seat && g.phase === 'playing' ? 'turn' : '' }, [
             ctx.name(seat) + ' ', h('span', { class: 'tiles-left', title: t('tiles_n', { n: g.counts[seat] }) }, String(g.counts[seat])),
             p && !p.online ? ' · ' + t('offline') : ''
           ]);
         }));
-        els.scores.appendChild(h('div', { class: 'team-box' }, [
-          h('span', { class: 'label' }, t('team_n', { n: i + 1 })), members,
-          h('strong', null, main(s.id)), sub(s.id) ? h('span', { class: 'sub' }, sub(s.id)) : null
-        ]));
+        var who = h('span', { class: 'who' }, [h('span', { class: 'pname' }, t('team_n', { n: i + 1 })), members]);
+        els.scores.appendChild(row({ class: 'team' }, who, s.id, s.seats.indexOf(you) >= 0));
       });
       return;
     }
     g.seats.forEach(function (s) {
       var p = ctx.player(s);
-      els.scores.appendChild(h('div', { 'data-seat': s, class: 'score' + (g.turn === s && g.phase === 'playing' ? ' turn' : '') + (p && !p.online ? ' offline' : '') }, [
-        h('span', { class: 'pname' }, ctx.name(s)),
-        h('span', { class: 'tiles-left', title: t('tiles_n', { n: g.counts[s] }) }, String(g.counts[s])),
-        h('strong', null, main(s)),
-        sub(s) ? h('span', { class: 'sub' }, sub(s)) : null
-      ]));
+      var who = h('span', { class: 'who' }, [
+        h('span', { class: 'pname' }, p ? p.name : '?'),
+        h('span', { class: 'tiles-left', title: t('tiles_n', { n: g.counts[s] }) }, String(g.counts[s]))
+      ]);
+      var cls = (g.turn === s && g.phase === 'playing' ? 'turn' : '') + (p && !p.online ? ' offline' : '');
+      els.scores.appendChild(row({ 'data-seat': s, class: cls.trim() }, who, s, s === you));
     });
   }
 
